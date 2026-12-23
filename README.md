@@ -1,12 +1,11 @@
 # Cate Cash
 
-Cate Cash is a hard fork of Zcash. This repository is based on Zebra, the
-Zcash full node implementation.
+Cate Cash is a planned hard fork of Zcash. Its sole intended change is to
+remove the development fee; otherwise, Cate Cash will mirror Zcash. This
+repository is based on Zebra, the Zcash full node implementation.
 
-We are retiring the Cate Cash soft fork because it attracted too little
-interest, and some of its planned changes need more testing. We believe
-closely mirroring Zcash is the right direction for Cate Cash as development
-continues.
+We are retiring the earlier Cate Cash soft fork because it attracted too
+little interest, and some of its proposed changes need more testing.
 
 ## Upstream Zebra documentation
 
