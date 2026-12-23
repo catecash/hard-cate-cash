@@ -1,3 +1,18 @@
+# Cate Cash
+
+Cate Cash is a hard fork of Zcash. This repository is based on Zebra, the
+Zcash full node implementation.
+
+We are retiring the Cate Cash soft fork because it attracted too little
+interest, and some of its planned changes need more testing. We believe
+closely mirroring Zcash is the right direction for Cate Cash as development
+continues.
+
+## Upstream Zebra documentation
+
+The documentation below comes from upstream Zebra and describes the Zcash
+node. Cate Cash-specific instructions will be added as they are ready.
+
 ![Zebra logotype](https://zfnd.org/wp-content/uploads/2022/03/zebra-logotype.png)
 
 ---
