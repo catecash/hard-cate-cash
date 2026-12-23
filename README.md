@@ -1,8 +1,23 @@
 # Cate Cash
 
-Cate Cash is a planned hard fork of Zcash. Its sole intended change is to
-remove the development fee; otherwise, Cate Cash will mirror Zcash. This
-repository is based on Zebra, the Zcash full node implementation.
+Cate Cash is a planned hard fork of Zcash. Its only planned economic change is
+to remove all protocol-mandated development funding from the block subsidy;
+otherwise, Cate Cash will mirror Zcash. This repository is based on Zebra,
+the Zcash full node implementation.
+
+At the fork height, Cate Cash will end both current development allocations:
+the 12% deferred pool contribution and the 8% Future Dev and Legal Defense
+Fund contribution. The full block subsidy will instead be available to
+miners, without changing total issuance. The chains will share their history
+through the block before the fork, preserving existing balances.
+
+Cate Cash will use its own consensus branch ID, DNS seed nodes, peer network
+magic, ports, and fork checkpoints to operate as a separate network. Zcash
+address formats, prefixes, and key derivation will stay the same. Wallets and
+explorers should clearly identify which chain they are showing.
+
+These consensus and network changes are planned; they have not yet been
+implemented in this repository.
 
 We are retiring the earlier Cate Cash soft fork because it attracted too
 little interest, and some of its proposed changes need more testing.
