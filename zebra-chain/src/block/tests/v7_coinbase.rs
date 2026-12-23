@@ -73,6 +73,34 @@ fn v7_coinbase(network: &Network, height: Height) -> Arc<Transaction> {
     Arc::new(Transaction::v7_coinbase(network, &coinbase).expect("the coinbase is valid"))
 }
 
+#[test]
+fn catecash_fork_rejects_zcash_branch_blocks() {
+    use crate::parameters::CATECASH_FORK_HEIGHT;
+
+    let _init_guard = zebra_test::init();
+    let network = Network::Mainnet;
+    let fork = CATECASH_FORK_HEIGHT.expect("Cate Cash activation is configured");
+    let previous = fork.previous().expect("fork follows the shared chain");
+
+    let shared_block = block_with(vec![v7_coinbase(&network, previous)]);
+    shared_block
+        .check_transaction_network_upgrade_consistency(&network)
+        .expect("the shared Zcash branch is valid before the fork");
+
+    let catecash_coinbase = v7_coinbase(&network, fork);
+    assert_eq!(catecash_coinbase.consensus_branch_id(), BranchId::Catecash);
+    block_with(vec![catecash_coinbase.clone()])
+        .check_transaction_network_upgrade_consistency(&network)
+        .expect("Cate Cash branch blocks are valid from the fork");
+
+    let mut zcash_bytes = catecash_coinbase.zcash_serialize_to_vec().unwrap();
+    zcash_bytes[8..12].copy_from_slice(&u32::from(BranchId::Nu8).to_le_bytes());
+    let zcash_coinbase: Transaction = zcash_bytes.zcash_deserialize_into().unwrap();
+    assert!(block_with(vec![Arc::new(zcash_coinbase)])
+        .check_transaction_network_upgrade_consistency(&network)
+        .is_err());
+}
+
 /// Returns a V7 transaction whose only input has a null prevout and a script that states height
 /// 1, like the input of a coinbase transaction before V7. With `coinbase_height`, it also has a
 /// coinbase bundle that states that height.

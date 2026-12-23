@@ -20,7 +20,7 @@ use zcash_script::{
 use zebra_chain::{
     amount::{Amount, NegativeAllowed},
     block::Height,
-    parameters::{Network, NetworkUpgrade},
+    parameters::{ConsensusBranchId, Network, NetworkUpgrade},
     primitives::zcash_note_encryption,
     transaction::{LockTime, Transaction, TxVersion},
     transparent,
@@ -1127,11 +1127,11 @@ pub fn consensus_branch_id(
         return Ok(());
     }
 
-    let Some(tx_nu) = tx.network_upgrade() else {
+    let Some(expected_branch) = ConsensusBranchId::current(network, height) else {
         return Err(TransactionError::MissingConsensusBranchId);
     };
 
-    if tx_nu != current_nu {
+    if u32::from(tx.consensus_branch_id()) != u32::from(expected_branch) {
         return Err(TransactionError::WrongConsensusBranchId);
     }
 

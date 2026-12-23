@@ -8,6 +8,51 @@ mod vectors;
 use color_eyre::Report;
 
 use super::Network;
+
+#[test]
+fn catecash_fork_keeps_history_and_redirects_new_subsidy() -> Result<(), color_eyre::Report> {
+    use zcash_protocol::consensus::{BlockHeight, BranchId};
+
+    use crate::parameters::{
+        network::CATECASH_FORK_HEIGHT,
+        subsidy::{miner_subsidy, v7_lockbox_deposits},
+        ConsensusBranchId,
+    };
+
+    let network = Network::Mainnet;
+    let fork = CATECASH_FORK_HEIGHT.expect("Cate Cash activation is configured");
+    let previous = fork.previous()?;
+    let previous_subsidy = block_subsidy(previous, &network)?;
+    let fork_subsidy = block_subsidy(fork, &network)?;
+
+    assert!(network.checkpoint_list().max_height() < fork);
+    assert_eq!(
+        network
+            .funding_streams(previous)
+            .unwrap()
+            .recipients()
+            .len(),
+        2
+    );
+    assert!(miner_subsidy(previous, &network, previous_subsidy)? < previous_subsidy);
+    assert!(network.funding_streams(fork).is_none());
+    assert_eq!(miner_subsidy(fork, &network, fork_subsidy)?, fork_subsidy);
+    assert!(v7_lockbox_deposits(fork, &network, fork_subsidy)?.is_empty());
+    assert_eq!(
+        BranchId::for_height(&network, BlockHeight::from_u32(previous.0)),
+        BranchId::Nu8
+    );
+    assert_eq!(
+        BranchId::for_height(&network, BlockHeight::from_u32(fork.0)),
+        BranchId::Catecash
+    );
+    assert_ne!(
+        ConsensusBranchId::current(&network, previous),
+        ConsensusBranchId::current(&network, fork)
+    );
+
+    Ok(())
+}
 use crate::{
     amount::{Amount, NonNegative},
     block::Height,

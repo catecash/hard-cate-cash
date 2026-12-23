@@ -39,7 +39,7 @@ mod magic_proptest {
     fn magic_debug() {
         let _init_guard = zebra_test::init();
 
-        assert_eq!(format!("{:?}", magics::MAINNET), "Magic(\"24e92764\")");
+        assert_eq!(format!("{:?}", magics::MAINNET), "Magic(\"18e9a77d\")");
         assert_eq!(format!("{:?}", magics::TESTNET), "Magic(\"fa1af9bf\")");
         assert_eq!(format!("{:?}", magics::REGTEST), "Magic(\"aae83f5f\")");
     }

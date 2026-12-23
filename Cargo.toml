@@ -440,3 +440,7 @@ unwrap_in_result = "warn"
 
 # TODOs: fix this lint eventually
 result_large_err = "allow"
+
+[patch.crates-io]
+zcash_protocol = { path = "vendor/zcash_protocol" }
+zcash_primitives = { path = "vendor/zcash_primitives" }

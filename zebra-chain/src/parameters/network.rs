@@ -33,6 +33,14 @@ const MAINNET_TEMPORARY_ORCHARD_DISABLING_SOFT_FORK_HEIGHT: Height = Height(3_36
 // lands 3_500 blocks later.
 const TESTNET_TEMPORARY_ORCHARD_DISABLING_SOFT_FORK_HEIGHT: Height = Height(4_048_500);
 
+/// Private rehearsal activation. Move this after the wallet deposit is confirmed.
+#[cfg(feature = "catecash-rehearsal")]
+pub const CATECASH_FORK_HEIGHT: Option<Height> = Some(Height(3_900_000));
+
+/// Proposed Cate Cash Mainnet activation height.
+#[cfg(not(feature = "catecash-rehearsal"))]
+pub const CATECASH_FORK_HEIGHT: Option<Height> = Some(Height(3_900_000));
+
 /// An enum describing the kind of network, whether it's the production mainnet or a testnet.
 // Note: The order of these variants is important for correct bincode (de)serialization
 //       of history trees in the db format.
@@ -141,7 +149,7 @@ impl fmt::Display for NetworkKind {
 impl<'a> From<&'a Network> for &'a str {
     fn from(network: &'a Network) -> &'a str {
         match network {
-            Network::Mainnet => "Mainnet",
+            Network::Mainnet => "CatecashMainnet",
             Network::Testnet(params) => params.network_name(),
         }
     }
@@ -173,6 +181,11 @@ impl std::fmt::Debug for Network {
 }
 
 impl Network {
+    /// Whether Cate Cash rules apply to this block.
+    pub fn is_catecash_fork_active(&self, height: Height) -> bool {
+        *self == Self::Mainnet && CATECASH_FORK_HEIGHT.is_some_and(|fork| height >= fork)
+    }
+
     /// Creates a new [`Network::Testnet`] with the default Testnet [`testnet::Parameters`].
     pub fn new_default_testnet() -> Self {
         Self::Testnet(Arc::new(testnet::Parameters::default()))
@@ -254,7 +267,7 @@ impl Network {
     /// Get the default port associated to this network.
     pub fn default_port(&self) -> u16 {
         match self {
-            Network::Mainnet => 8233,
+            Network::Mainnet => 35333,
             // TODO: Add a `default_port` field to `testnet::Parameters` to return here. (zcashd uses 18344 for Regtest)
             Network::Testnet(_params) => 18233,
         }
@@ -281,12 +294,20 @@ impl Network {
     /// Return the network name as defined in
     /// [BIP70](https://github.com/bitcoin/bips/blob/master/bip-0070.mediawiki#paymentdetailspaymentrequest)
     pub fn bip70_network_name(&self) -> String {
-        self.kind().bip70_network_name()
+        if *self == Self::Mainnet {
+            "catecash-mainnet".to_owned()
+        } else {
+            self.kind().bip70_network_name()
+        }
     }
 
     /// Return the lowercase network name.
     pub fn lowercase_name(&self) -> String {
-        self.to_string().to_ascii_lowercase()
+        if *self == Self::Mainnet {
+            "catecash-mainnet".to_owned()
+        } else {
+            self.to_string().to_ascii_lowercase()
+        }
     }
 
     /// Returns the network's persistent storage namespace.
@@ -428,7 +449,7 @@ impl FromStr for Network {
 
     fn from_str(string: &str) -> Result<Self, Self::Err> {
         match string.to_lowercase().as_str() {
-            "mainnet" => Ok(Network::Mainnet),
+            "mainnet" | "catecash-mainnet" => Ok(Network::Mainnet),
             "testnet" => Ok(Network::new_default_testnet()),
             _ => Err(InvalidNetworkError(string.to_owned())),
         }
@@ -451,5 +472,19 @@ impl zcash_protocol::consensus::Parameters for Network {
         NetworkUpgrade::from(nu)
             .activation_height(self)
             .map(|Height(h)| zcash_protocol::consensus::BlockHeight::from_u32(h))
+    }
+
+    fn branch_id_at_height(
+        &self,
+        height: zcash_protocol::consensus::BlockHeight,
+    ) -> zcash_protocol::consensus::BranchId {
+        let height = Height(u32::from(height));
+        if self.is_catecash_fork_active(height) {
+            return zcash_protocol::consensus::BranchId::Catecash;
+        }
+        NetworkUpgrade::current(self, height)
+            .branch_id()
+            .and_then(|id| zcash_protocol::consensus::BranchId::try_from(id).ok())
+            .unwrap_or(zcash_protocol::consensus::BranchId::Sprout)
     }
 }

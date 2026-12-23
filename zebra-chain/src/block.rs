@@ -122,13 +122,17 @@ impl Block {
         let height = self
             .coinbase_height()
             .ok_or(error::BlockError::WrongTransactionConsensusBranchId)?;
-        let block_nu = NetworkUpgrade::current(network, height);
+        let expected_branch = super::parameters::ConsensusBranchId::current(network, height);
 
         if self
             .transactions
             .iter()
-            .filter_map(|trans| trans.as_ref().network_upgrade())
-            .any(|trans_nu| trans_nu != block_nu)
+            .map(|trans| trans.as_ref())
+            .filter(|trans| trans.version() >= 5)
+            .any(|trans| {
+                expected_branch.map(u32::from)
+                    != Some(u32::from(trans.inner().consensus_branch_id()))
+            })
         {
             return Err(error::BlockError::WrongTransactionConsensusBranchId);
         }

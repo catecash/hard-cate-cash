@@ -668,6 +668,9 @@ impl ConsensusBranchId {
     ///
     /// Returns None if the network has no branch id at this height.
     pub fn current(network: &Network, height: block::Height) -> Option<ConsensusBranchId> {
+        if network.is_catecash_fork_active(height) {
+            return Some(ConsensusBranchId(0x4daa_781b));
+        }
         NetworkUpgrade::current(network, height).branch_id()
     }
 }

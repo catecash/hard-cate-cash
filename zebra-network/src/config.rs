@@ -56,13 +56,9 @@ use peer_cache::PeerCache;
 const MAX_SINGLE_SEED_PEER_DNS_RETRIES: usize = 0;
 
 /// Public DNS seed endpoints, also used to isolate configured networks.
-const DEFAULT_MAINNET_PEERS: [&str; 5] = [
-    "dnsseed.str4d.xyz:8233",
-    "mainnet.seeder.shieldedinfra.net:8233",
-    "mainnet.seeder.zfnd.org:8233",
-    "mainnet.zodl.com:8233",
-    "seeder.zec.rocks:8233",
-];
+// Cate Cash seed nodes are provisioned separately from Zcash. Until then,
+// operators must configure `initial_mainnet_peers` explicitly.
+const DEFAULT_MAINNET_PEERS: [&str; 0] = [];
 const DEFAULT_TESTNET_PEERS: [&str; 3] = [
     "dnsseed.testnet.zodl.com:18233",
     "seeder.testnet.zec.rocks:18233",
@@ -607,7 +603,7 @@ impl Default for Config {
             .collect();
 
         Config {
-            listen_addr: "[::]:8233"
+            listen_addr: "[::]:35333"
                 .parse()
                 .expect("Hardcoded address should be parseable"),
             external_addr: None,

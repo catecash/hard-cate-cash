@@ -318,9 +318,19 @@ impl PrecomputedTxData {
         // For V5+ transactions, the branch_id is embedded and must match.
         // For V4 transactions, use the network upgrade's branch_id for the sighash.
         let tx_branch_id = tx.inner().deref().consensus_branch_id();
-        if tx.version() >= 5 && tx_branch_id != branch_id {
+        if tx.version() >= 5
+            && tx_branch_id != branch_id
+            && !(nu == NetworkUpgrade::Nu8
+                && tx_branch_id == zcash_protocol::consensus::BranchId::Catecash)
+        {
             return Err(Error::InvalidConsensusBranchId);
         }
+
+        let branch_id = if tx.version() >= 5 {
+            tx_branch_id
+        } else {
+            branch_id
+        };
 
         Self::from_transaction_with_branch_id(tx, branch_id, all_previous_outputs, pq_spent_outputs)
     }

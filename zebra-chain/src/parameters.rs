@@ -24,7 +24,7 @@ mod transaction;
 pub mod arbitrary;
 
 pub use genesis::*;
-pub use network::{magic::Magic, subsidy, testnet, Network, NetworkKind};
+pub use network::{magic::Magic, subsidy, testnet, Network, NetworkKind, CATECASH_FORK_HEIGHT};
 
 #[cfg(any(test, feature = "proptest-impl"))]
 pub use network::test_networks;

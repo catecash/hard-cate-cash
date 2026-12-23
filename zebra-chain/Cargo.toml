@@ -18,6 +18,10 @@ categories = ["asynchronous", "cryptography::cryptocurrencies", "encoding"]
 [features]
 default = []
 
+# Uses a past NU8 height for an isolated private fork rehearsal. Never enable
+# this feature for a public release.
+catecash-rehearsal = []
+
 # Production features that activate extra functionality
 
 # Consensus-critical conversion from JSON to Zcash types

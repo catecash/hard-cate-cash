@@ -1623,6 +1623,9 @@ impl Network {
 
     /// Returns post-Canopy funding streams for this network at the provided height
     pub fn funding_streams(&self, height: Height) -> Option<&FundingStreams> {
+        if self.is_catecash_fork_active(height) {
+            return None;
+        }
         self.all_funding_streams()
             .iter()
             .find(|&streams| streams.height_range().contains(&height))

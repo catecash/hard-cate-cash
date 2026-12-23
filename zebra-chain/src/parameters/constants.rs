@@ -37,7 +37,7 @@ pub mod magics {
     use crate::parameters::network::magic::Magic;
 
     /// The production mainnet.
-    pub const MAINNET: Magic = Magic([0x24, 0xe9, 0x27, 0x64]);
+    pub const MAINNET: Magic = Magic([0x18, 0xe9, 0xa7, 0x7d]);
     /// The testnet.
     pub const TESTNET: Magic = Magic([0xfa, 0x1a, 0xf9, 0xbf]);
     /// The regtest, see <https://github.com/zcash/zcash/blob/master/src/chainparams.cpp#L716-L719>

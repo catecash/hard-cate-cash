@@ -172,6 +172,9 @@ pub fn block_height_to_height(
 pub(crate) fn branch_id_to_network_upgrade(
     branch_id: zcash_protocol::consensus::BranchId,
 ) -> Option<crate::parameters::NetworkUpgrade> {
+    if branch_id == zcash_protocol::consensus::BranchId::Catecash {
+        return Some(crate::parameters::NetworkUpgrade::Nu8);
+    }
     crate::parameters::NetworkUpgrade::try_from(u32::from(branch_id)).ok()
 }
 

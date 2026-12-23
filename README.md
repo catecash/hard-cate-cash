@@ -16,8 +16,18 @@ magic, ports, and fork checkpoints to operate as a separate network. Zcash
 address formats, prefixes, and key derivation will stay the same. Wallets and
 explorers should clearly identify which chain they are showing.
 
-These consensus and network changes are planned; they have not yet been
-implemented in this repository.
+The current development branch implements the subsidy and transaction branch
+rules, a separate peer magic and port, and a separate state namespace. The
+proposed Mainnet activation is block 3,900,000. This height is provisional
+until a release and chain launch are announced. Cate Cash DNS seeds, a
+validated pre-fork state import, independent nodes, and a funded-wallet
+rehearsal are still required before launch. The private rehearsal activation
+must be set after the rehearsal wallet's Zcash deposit confirms.
+
+Do not point this node at a Zcash peer or use its isolated state directory as
+a substitute for Zcash's. It retains Zcash address formats so an existing
+private key can recognize its shared pre-fork funds, but transactions after
+the fork belong to separate chains.
 
 We are retiring the earlier Cate Cash soft fork because it attracted too
 little interest, and some of its proposed changes need more testing.

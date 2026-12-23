@@ -99,6 +99,7 @@ impl NonEmptyHistoryTree {
                 let tree = Tree::<PreOrchard>::new_from_cache(
                     network,
                     network_upgrade,
+                    current_height,
                     size,
                     &peaks,
                     &Default::default(),
@@ -112,6 +113,7 @@ impl NonEmptyHistoryTree {
                 let tree = Tree::<OrchardOnward>::new_from_cache(
                     network,
                     network_upgrade,
+                    current_height,
                     size,
                     &peaks,
                     &Default::default(),
@@ -122,6 +124,7 @@ impl NonEmptyHistoryTree {
                 let tree = Tree::<IronwoodOnward>::new_from_cache(
                     network,
                     network_upgrade,
+                    current_height,
                     size,
                     &peaks,
                     &Default::default(),
@@ -134,6 +137,7 @@ impl NonEmptyHistoryTree {
                 let tree = Tree::<IronwoodOnward>::new_from_cache(
                     network,
                     network_upgrade,
+                    current_height,
                     size,
                     &peaks,
                     &Default::default(),
@@ -236,7 +240,10 @@ impl NonEmptyHistoryTree {
         );
 
         let network_upgrade = NetworkUpgrade::current(&self.network, height);
-        if network_upgrade != self.network_upgrade {
+        if network_upgrade != self.network_upgrade
+            || (self.network.is_catecash_fork_active(height)
+                && !self.network.is_catecash_fork_active(self.current_height))
+        {
             // This is the activation block of a network upgrade.
             // Create a new tree.
             let new_tree = Self::from_block(&self.network, block, roots)?;
@@ -366,6 +373,7 @@ impl NonEmptyHistoryTree {
                 InnerHistoryTree::PreOrchard(Tree::<PreOrchard>::new_from_cache(
                     &self.network,
                     self.network_upgrade,
+                    self.current_height,
                     self.size,
                     &self.peaks,
                     &Default::default(),
@@ -375,6 +383,7 @@ impl NonEmptyHistoryTree {
                 InnerHistoryTree::OrchardOnward(Tree::<OrchardOnward>::new_from_cache(
                     &self.network,
                     self.network_upgrade,
+                    self.current_height,
                     self.size,
                     &self.peaks,
                     &Default::default(),
@@ -384,6 +393,7 @@ impl NonEmptyHistoryTree {
                 InnerHistoryTree::IronwoodOnward(Tree::<IronwoodOnward>::new_from_cache(
                     &self.network,
                     self.network_upgrade,
+                    self.current_height,
                     self.size,
                     &self.peaks,
                     &Default::default(),

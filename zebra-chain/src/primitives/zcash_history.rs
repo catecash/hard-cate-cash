@@ -12,9 +12,9 @@ use serde_big_array::BigArray;
 pub use zcash_history::{V1, V2, V3};
 
 use crate::{
-    block::{Block, ChainHistoryMmrRootHash},
+    block::{Block, ChainHistoryMmrRootHash, Height},
     orchard,
-    parameters::{Network, NetworkUpgrade},
+    parameters::{ConsensusBranchId, Network, NetworkUpgrade},
     sapling,
 };
 
@@ -135,12 +135,12 @@ impl<V: Version> Tree<V> {
     pub fn new_from_cache(
         network: &Network,
         network_upgrade: NetworkUpgrade,
+        height: Height,
         length: u32,
         peaks: &BTreeMap<u32, Entry>,
         extra: &BTreeMap<u32, Entry>,
     ) -> Result<Self, io::Error> {
-        let branch_id = network_upgrade
-            .branch_id()
+        let branch_id = ConsensusBranchId::current(network, height)
             .expect("unexpected pre-Overwinter MMR history tree");
         let mut peaks_vec = Vec::new();
         for (idx, entry) in peaks {
@@ -177,7 +177,14 @@ impl<V: Version> Tree<V> {
         let mut peaks = BTreeMap::new();
         peaks.insert(0u32, entry0);
         Ok((
-            Tree::new_from_cache(network, network_upgrade, 1, &peaks, &BTreeMap::new())?,
+            Tree::new_from_cache(
+                network,
+                network_upgrade,
+                height,
+                1,
+                &peaks,
+                &BTreeMap::new(),
+            )?,
             peaks
                 .remove(&0u32)
                 .expect("must work since it was just added"),
@@ -261,8 +268,7 @@ impl Version for zcash_history::V1 {
             .coinbase_height()
             .expect("block must have coinbase height during contextual verification");
         let network_upgrade = NetworkUpgrade::current(network, height);
-        let branch_id = network_upgrade
-            .branch_id()
+        let branch_id = ConsensusBranchId::current(network, height)
             .expect("must have branch ID for chain history network upgrades");
         let block_hash = block.hash().0;
         let time: u32 = block
